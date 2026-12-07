@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>咖博館 COFFEE MUSEUM｜線上菜單</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #f7f4ef;
+      color: #2c241e;
+    }
+    .font-serif-tc {
+      font-family: 'Noto Serif TC', serif;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 頂部品牌標題與 QR Code 按鈕 -->
+  <header class="bg-[#2c241e] text-[#f7f4ef] sticky top-0 z-30 shadow-md">
+    <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between">
+      <div>
+        <h1 class="font-serif-tc text-xl sm:text-2xl font-bold tracking-wider text-[#e6c89c]">咖博館 COFFEE MUSEUM</h1>
+        <p class="text-xs text-[#cbbba8] mt-0.5">台北市中正區重慶南路3段2號1樓｜(02) 2301-2199</p>
+      </div>
+      <button onclick="openQrModal()" class="flex items-center gap-1.5 bg-[#e6c89c] hover:bg-[#d8b684] text-[#2c241e] font-bold text-xs sm:text-sm px-3 py-2 rounded-lg transition shadow">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+        </svg>
+        <span>菜單 QR Code</span>
+      </button>
+    </div>
+
+    <!-- 搜尋與快速篩選列 -->
+    <div class="bg-[#3a3028] border-t border-[#4e4137]">
+      <div class="max-w-3xl mx-auto px-4 py-2.5 space-y-2">
+        <div class="relative">
+          <input type="text" id="searchInput" oninput="renderMenu()" placeholder="搜尋品項名稱、口味或風味描述..." class="w-full bg-[#2c241e] text-[#f7f4ef] placeholder-[#9c8c7c] text-sm rounded-lg pl-9 pr-4 py-2 border border-[#5a4b3f] focus:outline-none focus:border-[#e6c89c]">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-[#9c8c7c] absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 text-xs">
+          <button onclick="toggleFilter('all')" id="filter-all" class="filter-btn px-3 py-1 rounded-full bg-[#e6c89c] text-[#2c241e] font-bold whitespace-nowrap">全部品項</button>
+          <button onclick="toggleFilter('caffeineFree')" id="filter-caffeineFree" class="filter-btn px-3 py-1 rounded-full bg-[#2c241e] text-[#cbbba8] border border-[#5a4b3f] whitespace-nowrap">無咖啡因</button>
+          <button onclick="toggleFilter('sugarFree')" id="filter-sugarFree" class="filter-btn px-3 py-1 rounded-full bg-[#2c241e] text-[#cbbba8] border border-[#5a4b3f] whitespace-nowrap">無糖飲品</button>
+          <button onclick="toggleFilter('iceOnly')" id="filter-iceOnly" class="filter-btn px-3 py-1 rounded-full bg-[#2c241e] text-[#cbbba8] border border-[#5a4b3f] whitespace-nowrap">限冰飲 (I)</button>
+          <button onclick="toggleFilter('hotOnly')" id="filter-hotOnly" class="filter-btn px-3 py-1 rounded-full bg-[#2c241e] text-[#cbbba8] border border-[#5a4b3f] whitespace-nowrap">限熱飲 (H)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 分類快速導覽 -->
+    <nav class="bg-[#f7f4ef] text-[#2c241e] border-b border-[#e2d9ce]">
+      <div id="categoryTabs" class="max-w-3xl mx-auto px-4 py-2 flex gap-2 overflow-x-auto no-scrollbar text-xs sm:text-sm font-medium">
+      </div>
+    </nav>
+  </header>
+
+  <!-- 菜單主內容區 -->
+  <main id="menuContainer" class="max-w-3xl w-full mx-auto px-4 py-6 space-y-8 flex-grow">
+  </main>
+
+  <!-- 頁尾資訊 -->
+  <footer class="bg-[#2c241e] text-[#cbbba8] text-xs py-6 px-4 mt-8">
+    <div class="max-w-3xl mx-auto text-center space-y-1">
+      <p class="font-serif-tc text-sm text-[#e6c89c] font-bold">咖博館 COFFEE MUSEUM</p>
+      <p>地址：台北市中正區重慶南路3段2號1樓｜電話：(02) 2301-2199</p>
+      <p class="text-[#8e7f70] pt-1">本頁面僅供線上菜單閱覽，實際供應品項以現場為準</p>
+    </div>
+  </footer>
+
+  <!-- QR Code 彈出視窗 -->
+  <div id="qrModal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl space-y-4">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 class="font-serif-tc text-lg font-bold text-[#2c241e]">咖博館 線上菜單 QR Code</h3>
+        <button onclick="closeQrModal()" class="text-gray-400 hover:text-gray-700 text-xl font-bold">&times;</button>
+      </div>
+      <p class="text-xs text-gray-600">使用手機相機掃描下方條碼，即可開啟線上菜單</p>
+      <div id="qrcode" class="flex justify-center p-4 bg-[#f7f4ef] rounded-xl border border-[#e2d9ce]"></div>
+      <div class="text-left bg-gray-50 p-2.5 rounded-lg border text-xs">
+        <label class="block text-gray-500 mb-1">目前連結網址（自動偵測）：</label>
+        <input type="text" id="qrUrlInput" oninput="regenerateQr()" class="w-full bg-white border rounded px-2 py-1 text-gray-700 text-xs focus:outline-none focus:border-[#8b5e34]" />
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button onclick="downloadQr()" class="flex-1 bg-[#2c241e] hover:bg-[#43372e] text-[#e6c89c] font-bold py-2.5 rounded-lg text-sm transition">下載 QR Code 圖片</button>
+        <button onclick="closeQrModal()" class="px-4 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-600 hover:bg-gray-100">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const menuData = [
+      {
+        id: "new-arrival",
+        title: "新品上市",
+        enTitle: "NEW ARRIVALS",
+        badge: "主打推薦",
+        items: [
+          {
+            name: "韃靼蕎麥綠茶",
+            enName: "Tartary Buckwheat Green Tea",
+            price: 120,
+            desc: "清香順口・回甘無窮・養生好滋味（冰 / 熱皆可）",
+            tags: ["冰/熱"]
+          }
+        ]
+      },
+      {
+        id: "caffe",
+        title: "義式咖啡",
+        enTitle: "CAFFÈ",
+        items: [
+          { name: "濃縮咖啡", enName: "Espresso", price: 80, tags: ["H 限熱飲"], hotOnly: true },
+          { name: "美式咖啡", enName: "Americano", price: 80 },
+          { name: "拿鐵咖啡", enName: "Coffee Latte", price: 100 },
+          { name: "卡布奇諾", enName: "Cappuccino", price: 100 },
+          { name: "摩卡咖啡", enName: "Coffee Mocha", price: 110 },
+          { name: "風味拿鐵（香草/榛果/黑糖）", enName: "Flavored Latte (Vanilla / Hazelnut / Brown Sugar)", price: 110, tags: ["H 限熱飲"], hotOnly: true },
+          { name: "西西里檸檬氣泡咖啡（無糖）", enName: "Sicily Lemon Sparkling Coffee (Sugar-Free)", price: 100, tags: ["無糖", "I 限冰飲"], sugarFree: true, iceOnly: true }
+        ]
+      },
+      {
+        id: "pour-over",
+        title: "手沖與冰滴咖啡",
+        enTitle: "POUR OVER & COLD DRIP",
+        items: [
+          { name: "日式中淺焙綜合豆", enName: "Medium Light", price: 120, desc: "「中淺焙」果酸中帶點微甜，堅果，淡淡柑橘甜，口感圓潤" },
+          { name: "曼巴特調綜合豆", enName: "Mandheling-Brazil Blend", price: 120, desc: "「中深焙」酸度低，口感厚實，淡淡焦糖香" },
+          { name: "瓜地馬拉-薇薇特南果 SHB", enName: "Guatemala Huehuetenango SHB", price: 120, desc: "「中焙」豐富的濃郁度，水果系淡淡酸甜味，中烘焙帶出堅果般風味" },
+          { name: "衣索比亞-耶加雪菲水洗", enName: "Ethiopia Yirgacheffe Washed Process G-1", price: 150, desc: "「中焙」清新莓果香，柑橘，花香" },
+          { name: "曼特寧 G-1", enName: "Sumatra Mandheling G-1", price: 150, desc: "「中深焙」香草般的成熟風味，中深焙帶出恰到好處的厚實苦甜味" },
+          { name: "單品冰滴（冰滴咖啡）", enName: "Single Origin Cold Drip Coffee", price: 150, tags: ["I 限冰飲"], iceOnly: true }
+        ]
+      },
+      {
+        id: "tea",
+        title: "茶飲",
+        enTitle: "TEA",
+        items: [
+          { name: "南非國寶茶（無咖啡因）", enName: "Rooibos Tea (Caffeine-Free)", price: 80, tags: ["無咖啡因"], caffeineFree: true },
+          { name: "咖博厚鮮奶茶", enName: "Milk Tea", price: 90 },
+          { name: "冰淇淋紅茶", enName: "Ice Cream Black Tea", price: 100, tags: ["I 限冰飲"], iceOnly: true },
+          { name: "黑糖鮮奶茶", enName: "Brown Sugar Milk Tea", price: 100, tags: ["H 限熱飲"], hotOnly: true },
+          { name: "蜂蜜柚子茶（無咖啡因）", enName: "Honey Citron Tea (Caffeine-Free)", price: 100, tags: ["無咖啡因"], caffeineFree: true },
+          { name: "蜂蜜柚子紅茶", enName: "Honey Citron Black Tea", price: 120 },
+          { name: "鮮果粒水果茶", enName: "Fruit Tea", price: 120 },
+          { name: "草莓覆盆子茶（無咖啡因）", enName: "Raspberry & Strawberry Fruit Tea (Caffeine-Free)", price: 120, tags: ["無咖啡因"], caffeineFree: true },
+          { name: "洋甘菊綠茶", enName: "Chamomile & Citron Green Tea", price: 120 }
+        ]
+      },
+      {
+        id: "beverage",
+        title: "飲品",
+        enTitle: "BEVERAGE",
+        items: [
+          { name: "鮮奶", enName: "Fresh Milk", price: 80, tags: ["無咖啡因"], caffeineFree: true },
+          { name: "可可牛奶", enName: "Cacao", price: 80 },
+          { name: "百香氣泡飲（無糖）", enName: "Passion Fruit Sparkling Water (Sugar-Free)", price: 100, tags: ["無糖", "無咖啡因", "I 限冰飲"], sugarFree: true, caffeineFree: true, iceOnly: true },
+          { name: "檸檬氣泡飲（無糖）", enName: "Lemon Sparkling Water (Sugar-Free)", price: 100, tags: ["無糖", "無咖啡因", "I 限冰飲"], sugarFree: true, caffeineFree: true, iceOnly: true },
+          { name: "黃金珍珠奶茶", enName: "Golden Bubble Milk Tea", price: 120 }
+        ]
+      },
+      {
+        id: "combo",
+        title: "套餐",
+        enTitle: "COMBO MEAL",
+        notes: [
+          "△ 套餐飲品 2 選 1：美式咖啡、南非國寶茶",
+          "△ 大盤餐醬料 3 選 1：凱薩醬、胡麻醬、和風醬",
+          "△ 大盤餐麵包 2 選 1：貝果、漢堡",
+          "△ 換購飲品可折抵 80 元",
+          "△ 套餐恕不參與任何折扣活動"
+        ],
+        items: [
+          { name: "鮪魚燻雞焗烤貝果", enName: "Tuna & Smoked Chicken Pizza Bagel", price: 200 },
+          { name: "田園蔬食焗烤貝果", enName: "Veggie Pizza Bagel", price: 200 },
+          { name: "元氣大盤餐", enName: "Bread with Lettuces, Cherry Tomatoes, Corns, Scrambled Eggs, King Oyster Mushrooms, Beef Tomato, and Cheese", price: 200, desc: "麵包、生菜、小番茄、玉米、炒蛋、杏鮑菇、牛番茄、起司片" },
+          { name: "經典大盤餐", enName: "Bread with Lettuces, Cherry Tomatoes, Corns, Scrambled Eggs, Tuna Salad, Beef Tomato, Cheese, and Smoked Chicken", price: 240, desc: "麵包、生菜、小番茄、玉米、炒蛋、鮪魚沙拉、牛番茄、起司片、燻雞肉" }
+        ]
+      },
+      {
+        id: "main-dish",
+        title: "炒飯 / 義大利麵",
+        enTitle: "FRIED RICE & SPAGHETTI",
+        notes: [
+          "★ 以上主餐皆附 $80 飲品一杯",
+          "• 單點加購：嫩蛋一份 (Scrambled Egg) $35",
+          "• 套餐加購：雞腿 $80（原價 $100）"
+        ],
+        items: [
+          { name: "香蔥鴨胸炒飯（洋蔥）", enName: "Smoked Duck Fried Rice (onion)", price: 200, tags: ["炒飯"] },
+          { name: "雞腿蝦仁炒飯", enName: "Chicken Drumstick & Shrimp Fried Rice", price: 200, tags: ["炒飯"] },
+          { name: "燻雞蝦仁炒飯", enName: "Smoked Chicken & Shrimp Fried Rice", price: 180, tags: ["炒飯"] },
+          { name: "咖哩牛肉", enName: "Curry Beef", price: 200, tags: ["飯類"] },
+          { name: "燻雞奶油培根義大利麵", enName: "Spaghetti with Smoked Chicken & Creamy Bacon Sauce", price: 200, tags: ["義大利麵"] },
+          { name: "燻雞番茄肉醬義大利麵", enName: "Spaghetti with Smoked Chicken & Tomato Meat Sauce", price: 200, tags: ["義大利麵"] }
+        ]
+      },
+      {
+        id: "sandwich",
+        title: "熱壓三明治",
+        enTitle: "SANDWICH",
+        items: [
+          { name: "火腿蛋沙拉三明治", enName: "Ham & Egg Salad Sandwich", price: 85 },
+          { name: "奶酥火腿起司三明治", enName: "Crumble Spread, Ham & Cheese Sandwich", price: 85 },
+          { name: "玉米起司蛋沙拉三明治", enName: "Corn, Cheese & Egg Salad Sandwich", price: 85 },
+          { name: "鮪魚蛋沙拉三明治", enName: "Tuna & Egg Salad Sandwich", price: 85 },
+          { name: "花醬鮪魚三明治", enName: "Peanut Butter & Tuna Sandwich", price: 85 },
+          { name: "燻雞起司三明治", enName: "Smoked Chicken & Cheese Sandwich", price: 85 },
+          { name: "花醬牛肉三明治", enName: "Peanut Butter & Beef Sandwich", price: 95 }
+        ]
+      },
+      {
+        id: "pizza",
+        title: "披薩",
+        enTitle: "PIZZA",
+        items: [
+          { name: "夏威夷厚火腿披薩", enName: "Hawaiian Pizza", price: 139 },
+          { name: "鮪魚燻雞披薩", enName: "Tuna & Smoked Chicken Pizza", price: 139 },
+          { name: "田園蔬食披薩", enName: "Veggie Pizza", price: 139 }
+        ]
+      },
+      {
+        id: "waffle",
+        title: "鬆餅",
+        enTitle: "WAFFLE",
+        items: [
+          { name: "經典楓糖鬆餅", enName: "Maple Syrup Waffle", price: 90 },
+          { name: "燻雞起司鬆餅", enName: "Smoked Chicken & Cheese Waffle", price: 129 },
+          { name: "玉米起司蛋沙拉鬆餅", enName: "Corn, Cheese & Egg Salad Waffle", price: 129 },
+          { name: "火腿起司鬆餅", enName: "Ham & Cheese Waffle", price: 129 },
+          { name: "鮪魚沙拉鬆餅", enName: "Tuna Salad Waffle", price: 129 }
+        ]
+      }
+    ];
+
+    let activeFilter = 'all';
+
+    function initTabs() {
+      const tabsContainer = document.getElementById('categoryTabs');
+      tabsContainer.innerHTML = menuData.map(cat => `
+        <a href="#${cat.id}" class="px-3 py-1.5 rounded-lg bg-white border border-[#e2d9ce] hover:bg-[#2c241e] hover:text-[#e6c89c] transition whitespace-nowrap shadow-xs">
+          ${cat.title}
+        </a>
+      `).join('');
+    }
+
+    function toggleFilter(filterType) {
+      activeFilter = filterType;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.remove('bg-[#e6c89c]', 'text-[#2c241e]', 'font-bold');
+        btn.classList.add('bg-[#2c241e]', 'text-[#cbbba8]', 'border', 'border-[#5a4b3f]');
+      });
+      const activeBtn = document.getElementById(`filter-${filterType}`);
+      activeBtn.classList.remove('bg-[#2c241e]', 'text-[#cbbba8]', 'border', 'border-[#5a4b3f]');
+      activeBtn.classList.add('bg-[#e6c89c]', 'text-[#2c241e]', 'font-bold');
+      renderMenu();
+    }
+
+    function renderMenu() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const container = document.getElementById('menuContainer');
+      let html = '';
+
+      menuData.forEach(cat => {
+        const filteredItems = cat.items.filter(item => {
+          const matchesQuery = !query ||
+            item.name.toLowerCase().includes(query) ||
+            (item.enName && item.enName.toLowerCase().includes(query)) ||
+            (item.desc && item.desc.toLowerCase().includes(query));
+
+          const matchesFilter =
+            activeFilter === 'all' ||
+            (activeFilter === 'caffeineFree' && item.caffeineFree) ||
+            (activeFilter === 'sugarFree' && item.sugarFree) ||
+            (activeFilter === 'iceOnly' && item.iceOnly) ||
+            (activeFilter === 'hotOnly' && item.hotOnly);
+
+          return matchesQuery && matchesFilter;
+        });
+
+        if (filteredItems.length === 0) return;
+
+        html += `
+          <section id="${cat.id}" class="scroll-mt-40 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-[#e6dfd5]">
+            <div class="flex items-baseline justify-between border-b-2 border-[#2c241e] pb-2.5 mb-4">
+              <div>
+                <h2 class="font-serif-tc text-xl font-bold text-[#2c241e] flex items-center gap-2">
+                  <span>${cat.title}</span>
+                  ${cat.badge ? `<span class="text-xs font-sans bg-[#8b3a2b] text-white px-2 py-0.5 rounded-full">${cat.badge}</span>` : ''}
+                </h2>
+                <p class="text-xs tracking-widest text-[#8c7a6b] font-semibold mt-0.5">${cat.enTitle}</p>
+              </div>
+            </div>
+
+            <div class="divide-y divide-[#f0ebe4]">
+              ${filteredItems.map(item => `
+                <div class="py-3.5 first:pt-1 last:pb-1 flex justify-between items-start gap-4">
+                  <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <h3 class="font-bold text-base text-[#2c241e]">${item.name}</h3>
+                      ${(item.tags || []).map(tag => `
+                        <span class="text-[11px] px-2 py-0.5 rounded bg-[#f3ede4] text-[#6e553d] font-medium border border-[#e3d7c6]">${tag}</span>
+                      `).join('')}
+                    </div>
+                    ${item.enName ? `<p class="text-xs text-[#8c7a6b]">${item.enName}</p>` : ''}
+                    ${item.desc ? `<p class="text-xs text-[#5c4d41] bg-[#faf8f5] px-2.5 py-1.5 rounded-md border border-[#eee7dd] mt-1">${item.desc}</p>` : ''}
+                  </div>
+                  <div class="font-serif-tc font-bold text-lg text-[#8b5e34] whitespace-nowrap">
+                    $${item.price}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            ${cat.notes ? `
+              <div class="mt-4 pt-3 border-t border-dashed border-[#dcd2c6] bg-[#faf8f5] rounded-xl p-3.5 text-xs text-[#5c4d41] space-y-1">
+                ${cat.notes.map(n => `<p>${n}</p>`).join('')}
+              </div>
+            ` : ''}
+          </section>
+        `;
+      });
+
+      container.innerHTML = html || `
+        <div class="text-center py-12 text-[#8c7a6b]">
+          <p class="text-base font-medium">找不到符合條件的餐點品項</p>
+          <p class="text-xs mt-1">請嘗試清除搜尋關鍵字或切換篩選條件</p>
+        </div>
+      `;
+    }
+
+    let qrCodeInstance = null;
+
+    function openQrModal() {
+      const modal = document.getElementById('qrModal');
+      const urlInput = document.getElementById('qrUrlInput');
+      urlInput.value = window.location.href;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      regenerateQr();
+    }
+
+    function closeQrModal() {
+      const modal = document.getElementById('qrModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function regenerateQr() {
+      const qrContainer = document.getElementById('qrcode');
+      const url = document.getElementById('qrUrlInput').value.trim() || window.location.href;
+      qrContainer.innerHTML = '';
+      qrCodeInstance = new QRCode(qrContainer, {
+        text: url,
+        width: 200,
+        height: 200,
+        colorDark: "#2c241e",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H
+      });
+    }
+
+    function downloadQr() {
+      const canvas = document.querySelector('#qrcode canvas');
+      if (!canvas) return;
+      const link = document.createElement('a');
+      link.download = '咖博館線上菜單_QRCode.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    initTabs();
+    renderMenu();
+  </script>
+</body>
+</html>
